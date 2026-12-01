@@ -1,0 +1,565 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Binance Sustainable Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-screen pitch for about 60 seconds, following the Week 7 shared-value script. Seven slides advanced by hand over a particle field
+   that turns from coral (the problem) to teal (the fix). Coral = a cost someone else pays. Teal = a change that pays. Amber = today's trading fee. */
+@property --g1 { syntax: "<color>"; inherits: true; initial-value: rgba(255,106,87,.2); }
+@property --g2 { syntax: "<color>"; inherits: true; initial-value: rgba(244,185,66,.12); }
+:root {
+  --bg: #08101c;
+  --fg: #eaf0f8;
+  --muted: #8ea0b8;
+  --line: rgba(160,185,220,.16);
+  --card: rgba(255,255,255,.045);
+  --amber: #f4b942;
+  --teal: #4dd9c8;
+  --mint: #8fe6a8;
+  --coral: #ff6a57;
+  --display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ctrl: 92px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body);
+  font-size: clamp(1rem, 1.45vw, 1.28rem); line-height: 1.4; overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 10% 8%, var(--g1), transparent 70%),
+    radial-gradient(55% 55% at 92% 94%, var(--g2), transparent 70%);
+  transition: --g1 1.4s ease, --g2 1.4s ease;
+}
+.stage { position: relative; z-index: 1; height: 100%; }
+.slide {
+  position: absolute; inset: 0 0 var(--ctrl) 0; display: flex; overflow-y: auto; overflow-x: hidden;
+  opacity: 0; visibility: hidden; transition: opacity .55s ease, visibility .55s; padding-block: 2vh;
+}
+.slide.active { opacity: 1; visibility: visible; }
+.wrap { width: 100%; max-width: 1180px; margin: auto; padding-block: 8px; }
+.kicker { font-family: var(--mono); font-size: .72em; letter-spacing: .16em; text-transform: uppercase; color: var(--amber); margin: 0 0 1em; }
+.kicker.t { color: var(--teal); }
+.kicker.c { color: var(--coral); }
+h1, h2 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -.025em; line-height: 1; }
+h1 { font-size: clamp(2.4rem, 7.4vw, 6.4rem); font-weight: 800; }
+h2 { font-size: clamp(1.9rem, 4.6vw, 3.9rem); font-weight: 800; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.t { color: var(--teal); }
+.c { color: var(--coral); }
+.a { color: var(--amber); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@keyframes slideL { from { opacity: 0; transform: translateX(-44px); } to { opacity: 1; transform: none; } }
+@keyframes slideR { from { opacity: 0; transform: translateX(44px); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+@keyframes heal { from { color: var(--coral); } to { color: var(--teal); } }
+@keyframes lit {
+  from { background: var(--card); border-color: var(--line); box-shadow: none; }
+  to { background: rgba(77,217,200,.14); border-color: rgba(77,217,200,.75); box-shadow: 0 0 28px rgba(77,217,200,.28); }
+}
+@keyframes ring { from { stroke-dashoffset: 754; } to { stroke-dashoffset: 22.6; } }
+
+.slide.active .in { animation: rise .85s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide.active .inL { animation: slideL .85s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide.active .inR { animation: slideR .85s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.slide.active .pop { animation: pop .6s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--d, 0) * 1s); }
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+/* 1: the harm */
+.hook { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
+.donut { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; margin-inline: auto; }
+.donut svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); overflow: visible; }
+.donut .track { fill: none; stroke: rgba(255,255,255,.08); stroke-width: 26; }
+.donut .ring { fill: none; stroke: var(--coral); stroke-width: 26; stroke-linecap: round; stroke-dasharray: 754; stroke-dashoffset: 754; filter: drop-shadow(0 0 16px rgba(255,106,87,.55)); }
+.slide.active .donut .ring { animation: ring 2.2s .5s cubic-bezier(.3,.7,.2,1) forwards; }
+.donut .pct {
+  position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800;
+  font-size: clamp(4rem, 11vw, 8.2rem); letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.donut .pct sup { font-size: .5em; color: var(--coral); vertical-align: baseline; margin-left: .04em; }
+.hook h1 { font-size: clamp(2.2rem, 5.6vw, 4.8rem); }
+.hook .sub { margin-top: .9em; font-size: 1.25em; color: var(--muted); max-width: 22ch; }
+.hook .sub b { color: var(--amber); font-weight: 700; }
+.src { font-family: var(--mono); font-size: .62em; letter-spacing: .08em; color: var(--muted); margin-top: 1.6em; line-height: 1.7; }
+.src b { color: var(--coral); font-weight: 500; }
+
+/* 2: externalise now, pay later */
+.chain svg { width: 100%; height: auto; display: block; overflow: visible; }
+.nodebox { fill: rgba(255,255,255,.05); stroke: rgba(160,185,220,.3); stroke-width: 1.5; }
+.nodebox.hot { fill: rgba(255,106,87,.14); stroke: var(--coral); stroke-width: 2.5; }
+.ntxt { fill: var(--fg); font-family: var(--display); font-weight: 800; font-size: 30px; text-anchor: middle; letter-spacing: -.01em; }
+.ntxt.hot { fill: var(--coral); }
+.arrow, .back { stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.arrow { stroke: var(--muted); }
+.back { stroke: var(--coral); stroke-width: 3; }
+.slide.active .arrow { animation: draw .5s ease forwards; animation-delay: calc(.9s + var(--i) * .55s); }
+.slide.active .back { animation: draw 1.6s ease forwards 3.8s; }
+.slide.active .nb { animation: pop .55s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(.5s + var(--i) * .55s); transform-box: fill-box; transform-origin: center; }
+.slide.active .lossbox { animation: pop .55s cubic-bezier(.2,.9,.3,1.2) both 2.15s, shake .7s 3s 3 ease-in-out; transform-box: fill-box; transform-origin: center; }
+.slide.active .brk { animation: fade .8s both; animation-delay: calc(2.6s + var(--i) * .4s); }
+.slide.active .backlabel { animation: pop .6s both 5s; transform-box: fill-box; transform-origin: center; }
+.brklabel { font-family: var(--mono); font-size: 16px; letter-spacing: .14em; text-transform: uppercase; text-anchor: middle; }
+.backlabel { font-family: var(--display); font-weight: 800; font-size: 26px; fill: var(--coral); text-anchor: middle; letter-spacing: -.01em; paint-order: stroke; stroke: var(--bg); stroke-width: 8px; stroke-linejoin: round; }
+
+/* 2b: gains created, pains removed */
+.gp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); margin-top: 1.6em; }
+.gp h3 { font-family: var(--mono); font-size: .75em; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
+.gp .gain h3 { color: var(--teal); }
+.gp .pain h3 { color: var(--amber); }
+.rw { display: flex; align-items: center; gap: 14px; padding: .8em 1em; margin-bottom: 10px; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.rw .ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; }
+.gain .ic { background: rgba(77,217,200,.15); color: var(--teal); }
+.pain .ic { background: rgba(244,185,66,.15); color: var(--amber); }
+.rw .tx { min-width: 0; }
+.rw b { font-weight: 700; }
+.rw small { display: block; color: var(--muted); font-size: .8em; line-height: 1.3; }
+.old { position: relative; color: var(--muted); display: inline-block; }
+.old::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: var(--coral); transform-origin: left; transform: scaleX(0); }
+.slide.active .old::after { animation: grow .5s ease forwards; animation-delay: calc(var(--d) * 1s + .5s); }
+.newt { color: var(--teal); font-weight: 700; display: block; font-size: .95em; }
+.slide.active .newt { animation: fade .6s both; animation-delay: calc(var(--d) * 1s + .9s); }
+@media (max-width: 860px) { .gp { grid-template-columns: minmax(0, 1fr); } }
+
+/* 3: which fixes pay */
+.spec { margin-top: 1.6em; display: flex; align-items: center; gap: 14px; font-family: var(--mono); font-size: .66em; letter-spacing: .12em; text-transform: uppercase; }
+.spec .l { color: var(--teal); }
+.spec .r { color: var(--coral); text-align: right; }
+.spec .line { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--teal), var(--amber) 55%, var(--coral)); transform-origin: left; }
+.slide.active .spec .line { animation: grow 1.2s .4s cubic-bezier(.2,.8,.2,1) both; }
+.four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 22px); margin-top: 1.2em; }
+.fix { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: clamp(16px, 1.8vw, 26px); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.fix svg { width: 46px; height: 46px; fill: none; stroke: var(--teal); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.fix svg path, .fix svg circle { stroke-dasharray: 80; stroke-dashoffset: 80; }
+.slide.active .fix svg path, .slide.active .fix svg circle { animation: draw 1s ease forwards; animation-delay: calc(var(--d) * 1s + .3s); }
+.fix h3 { font-family: var(--display); font-size: 1.7em; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 0; color: var(--fg); }
+.hit { padding-top: 10px; border-top: 1px dashed var(--line); font-family: var(--mono); font-size: .64em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.hit b { display: block; font-family: var(--display); font-size: 2.2em; letter-spacing: -.02em; text-transform: none; color: var(--coral); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.verdict { margin-top: auto; align-self: flex-start; font-family: var(--mono); font-size: .66em; letter-spacing: .1em; text-transform: uppercase; padding: .45em .9em; border-radius: 999px; border: 1px solid; }
+.verdict.ok { color: var(--teal); border-color: rgba(77,217,200,.6); background: rgba(77,217,200,.12); }
+.verdict.no { color: var(--coral); border-color: rgba(255,106,87,.6); background: rgba(255,106,87,.12); }
+.slide.active .verdict { animation: pop .5s both; animation-delay: calc(var(--d) * 1s + 1.6s); }
+.who { font-size: .76em; color: var(--muted); min-height: 2.4em; }
+.note { font-family: var(--mono); font-size: .62em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 1.4em; }
+
+/* 4: the benefit */
+.ben { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 64px); align-items: center; }
+.ben h2 { font-size: clamp(2rem, 5vw, 4.2rem); }
+.ben .sub { margin-top: .9em; font-size: 1.2em; color: var(--muted); }
+.ben .sub b { color: var(--teal); font-weight: 700; }
+.vbars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 40px); align-items: end; height: clamp(240px, 42vh, 380px); padding: 0 clamp(8px, 2vw, 28px); border-bottom: 2px solid var(--line); }
+.vb { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+.vb .col { height: calc(var(--h) * 1%); border-radius: 14px 14px 0 0; transform-origin: bottom; position: relative; }
+.vb.now .col { background: linear-gradient(to top, #c8452f, var(--coral)); }
+.vb.goal .col { background: linear-gradient(to top, #2fb3a3, var(--teal)); }
+.slide.active .vb .col { animation: growY 1.1s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.7s + var(--i) * .9s); }
+.vb .val { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 4vw, 3.2rem); letter-spacing: -.03em; line-height: 1; padding-bottom: .15em; font-variant-numeric: tabular-nums; }
+.vb.now .val { color: var(--coral); }
+.vb.goal .val { color: var(--teal); }
+.slide.active .vb .val { animation: rise .6s both; animation-delay: calc(1.3s + var(--i) * .9s); }
+.vlabels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 40px); padding: 10px clamp(8px, 2vw, 28px) 0; font-family: var(--mono); font-size: .62em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+/* 5: the canvas */
+.bmc { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin-top: 1.4em;
+  grid-template-areas: "kp kp ka ka vp vp cr cr cs cs" "kp kp kr kr vp vp ch ch cs cs" "co co co co co rv rv rv rv rv" "so so so so so so so so so so"; }
+.blk { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: .6em .75em; min-height: 74px; min-width: 0; display: flex; flex-direction: column; gap: 4px; opacity: .55; }
+.blk i { font-style: normal; font-family: var(--mono); font-size: .56em; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.blk span { font-weight: 700; font-size: .95em; line-height: 1.2; color: var(--teal); opacity: 0; }
+.blk.on { opacity: 1; }
+.slide.active .blk.on { animation: lit .7s both; animation-delay: calc(.7s + var(--i) * .85s); }
+.slide.active .blk.on span { animation: fade .6s both; animation-delay: calc(.9s + var(--i) * .85s); }
+.slide.active .blk.on i { color: var(--fg); }
+.kp { grid-area: kp; } .ka { grid-area: ka; } .kr { grid-area: kr; } .vp { grid-area: vp; } .cr { grid-area: cr; } .ch { grid-area: ch; } .cs { grid-area: cs; } .co { grid-area: co; } .rv { grid-area: rv; } .so { grid-area: so; }
+.blk.so { min-height: 0; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; border-style: dashed; border-color: rgba(255,106,87,.5); background: rgba(255,106,87,.06); opacity: 1; }
+.slide.active .blk.so { animation: rise .8s both 5.6s; }
+.blk.so i { color: var(--coral); }
+.blk.so span { opacity: 1; color: var(--fg); }
+.blk.so em { font-style: normal; font-family: var(--mono); font-size: .6em; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); border: 1px solid rgba(77,217,200,.5); border-radius: 999px; padding: .25em .8em; white-space: nowrap; }
+
+/* 6: value to create */
+.close { text-align: center; }
+.value { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 26px); margin: 1.8em auto 0; max-width: 1020px; text-align: left; }
+.vcol { border-top: 4px solid var(--c); padding-top: 14px; }
+.vcol i { font-style: normal; font-family: var(--mono); font-size: .66em; letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+.vcol p { font-family: var(--display); font-weight: 700; font-size: clamp(1.15rem, 2vw, 1.7rem); line-height: 1.12; letter-spacing: -.015em; margin-top: .5em; text-wrap: balance; }
+.slide.active .vcol { animation: rise .8s both; animation-delay: calc(.4s + var(--i) * .5s); }
+.close h1 { font-size: clamp(2.2rem, 6.6vw, 5.6rem); margin-top: 1.1em; }
+.slide.active .close h1 { animation: rise .9s both 2.6s; }
+.pay { margin-top: 1.2em; font-family: var(--mono); font-size: .8em; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); }
+.slide.active .pay { animation: pop .6s both 4s; }
+.fine { font-size: .62em; color: var(--muted); margin-top: 1.8em; font-family: var(--mono); letter-spacing: .06em; line-height: 1.7; }
+
+/* controls */
+.controls {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 18px; padding-block: 12px 14px;
+  border-top: 1px solid var(--line); background: linear-gradient(to top, rgba(8,16,28,.92), rgba(8,16,28,.6)); backdrop-filter: blur(8px);
+}
+.count { font-family: var(--mono); font-size: .72em; color: var(--muted); letter-spacing: .08em; white-space: nowrap; min-width: 4.5em; }
+.hint { margin: 0; font-family: var(--mono); font-size: .62em; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.count b { color: var(--fg); font-weight: 500; }
+.segs { flex: 1; display: flex; gap: 6px; min-width: 0; }
+.sg { flex: 1; background: none; border: 0; padding: 10px 0; cursor: pointer; }
+.sg b { display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); overflow: hidden; }
+.sg i { display: block; height: 100%; background: var(--teal); transform-origin: left; transform: scaleX(0); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.btns { display: flex; gap: 8px; }
+.btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.btn:hover { border-color: rgba(77,217,200,.6); color: var(--teal); }
+.btn:disabled { opacity: .35; cursor: default; }
+.btn:disabled:hover { border-color: var(--line); color: var(--fg); }
+.btn svg { width: 18px; height: 18px; }
+.btn:focus-visible, .sg:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+@media (max-width: 860px) {
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .value { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .hint { display: none; }
+  :root { --ctrl: 118px; }
+  .hook, .ben { grid-template-columns: minmax(0, 1fr); }
+  .donut { max-width: 280px; }
+  .controls { flex-wrap: wrap; gap: 4px 12px; }
+  .segs { order: -1; flex-basis: 100%; }
+  .count { flex: 1; }
+  .bmc { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none; }
+  .bmc > .blk { grid-area: auto; }
+  .bmc > .blk.so { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide.active *, .slide.active *::before, .slide.active *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+</style>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<main class="stage" id="stage">
+
+  <!-- 1: the harm -->
+  <section class="slide active" aria-label="The harm">
+    <div class="wrap">
+      <div class="hook">
+        <div class="donut inL" style="--d:.1" role="img" aria-label="97 percent">
+          <svg viewBox="0 0 300 300"><circle class="track" cx="150" cy="150" r="120"/><circle class="ring" cx="150" cy="150" r="120"/></svg>
+          <div class="pct"><span><span id="count">97</span><sup>%</sup></span></div>
+        </div>
+        <div>
+          <p class="kicker c in" style="--d:.2">The harm</p>
+          <h1 class="in" style="--d:.35">of day traders lose money.</h1>
+          <p class="sub in" style="--d:.9">The exchange earns <b>on every trade</b>. Win or lose.</p>
+          <p class="src in" style="--d:1.2">Who pays: <b>families of small investors</b><br>FGV/EESP &middot; Brazilian futures day traders, 2013&ndash;2015</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: externalise now, pay later -->
+  <section class="slide" aria-label="Externalise now, pay later">
+    <div class="wrap">
+      <p class="kicker c in" style="--d:0">Externalise</p>
+      <h2 class="in" style="--d:.1">Others pay now. The company pays later.</h2>
+      <div class="chain" style="margin-top:2em">
+        <svg viewBox="0 0 900 270" aria-label="Trades lead to fees, fees to risk, risk to losses paid by others; the cost comes back as a 4.3 billion dollar fine">
+          <g class="brk" style="--i:0"><path d="M20 70 V58 H670 V70" fill="none" stroke="rgba(160,185,220,.45)" stroke-width="2"/><text class="brklabel" x="345" y="38" fill="#8ea0b8">inside the sale</text></g>
+          <g class="brk" style="--i:1"><path d="M710 70 V58 H880 V70" fill="none" stroke="#ff6a57" stroke-width="2"/><text class="brklabel" x="795" y="38" fill="#ff6a57">outside</text></g>
+          <g class="nb" style="--i:0"><rect class="nodebox" x="20" y="80" width="190" height="110" rx="18"/><text class="ntxt" x="115" y="145">TRADES</text></g>
+          <g class="nb" style="--i:1"><rect class="nodebox" x="250" y="80" width="190" height="110" rx="18"/><text class="ntxt" x="345" y="145">FEES</text></g>
+          <g class="nb" style="--i:2"><rect class="nodebox" x="480" y="80" width="190" height="110" rx="18"/><text class="ntxt" x="575" y="145">RISK</text></g>
+          <g class="lossbox"><rect class="nodebox hot" x="710" y="80" width="170" height="110" rx="18"/><text class="ntxt hot" x="795" y="145">LOSSES</text></g>
+          <path class="arrow" style="--i:0" pathLength="1" d="M214 135 H246 M238 127 L246 135 L238 143"/>
+          <path class="arrow" style="--i:1" pathLength="1" d="M444 135 H476 M468 127 L476 135 L468 143"/>
+          <path class="arrow" style="--i:2" pathLength="1" d="M674 135 H706 M698 127 L706 135 L698 143"/>
+          <path class="back" pathLength="1" d="M795 194 V245 H115 V198 M105 210 L115 198 L125 210"/>
+          <text class="backlabel" x="455" y="236">Comes back: $4.3B fine, 2023</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b: gains created, pains removed -->
+  <section class="slide" aria-label="Gains created, pains removed">
+    <div class="wrap">
+      <p class="kicker t in" style="--d:0">The value map &middot; what we keep</p>
+      <h2 class="in" style="--d:.1">Gains created, pains removed</h2>
+      <div class="gp">
+        <div class="gain">
+          <h3 class="in" style="--d:.2">&#9650; Gain creators</h3>
+          <div class="rw inL" style="--d:.4"><div class="ic">&uarr;</div><div class="tx"><b>Savings</b><small>Low fees</small></div></div>
+          <div class="rw inL" style="--d:.8"><div class="ic">&uarr;</div><div class="tx"><b>Quality</b><small>Deep liquidity</small></div></div>
+          <div class="rw inL" style="--d:1.2"><div class="ic">&uarr;</div><div class="tx"><b>An easier life</b><small>Open 24/7, pay with Pix</small></div></div>
+        </div>
+        <div class="pain">
+          <h3 class="in" style="--d:.2">&#9660; Pain relievers</h3>
+          <div class="rw inR" style="--d:.4"><div class="ic">&times;</div><div class="tx"><span class="old" style="--d:.4">Bank fees on transfers</span><span class="newt" style="--d:.4">Lower costs</span></div></div>
+          <div class="rw inR" style="--d:.8"><div class="ic">&times;</div><div class="tx"><span class="old" style="--d:.8">Banking bureaucracy</span><span class="newt" style="--d:.8">Fewer obstacles</span></div></div>
+          <div class="rw inR" style="--d:1.2"><div class="ic">&times;</div><div class="tx"><span class="old" style="--d:1.2">Fear of losing funds</span><span class="newt" style="--d:1.2">Fewer risks and worries</span></div></div>
+        </div>
+      </div>
+      <p class="note in" style="--d:2.2">Real results customers feel. We keep them.</p>
+    </div>
+  </section>
+
+  <!-- 3: which fixes pay -->
+  <section class="slide" aria-label="Which fixes pay for themselves">
+    <div class="wrap">
+      <p class="kicker t in" style="--d:0">The test</p>
+      <h2 class="in" style="--d:.1">Which fixes pay for themselves?</h2>
+      <div class="spec in" style="--d:.3"><span class="l">Pays for itself</span><span class="line"></span><span class="r">Costs money for years</span></div>
+      <div class="four">
+        <article class="fix pop" style="--d:.6">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
+          <h3>Verify</h3>
+          <div class="hit">Fine, 2023<b>$4.3B</b></div>
+          <p class="who">Fines avoided</p>
+          <span class="verdict ok">Pays</span>
+        </article>
+        <article class="fix pop" style="--d:1.1">
+          <svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19c3-4 6-6 9-8"/></svg>
+          <h3>Green</h3>
+          <div class="hit">Bitcoin, per year<b>138 TWh</b></div>
+          <p class="who">Energy label on every coin</p>
+          <span class="verdict ok">Cheap to start</span>
+        </article>
+        <article class="fix pop" style="--d:1.6">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+          <h3>Repair</h3>
+          <div class="hit">Scam losses, 2025<b>$17B</b></div>
+          <p class="who">Counts only if it cuts fraud</p>
+          <span class="verdict no">Costs money</span>
+        </article>
+        <article class="fix pop" style="--d:2.1">
+          <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.2-7 10-3.8-1.8-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3>Protect</h3>
+          <div class="hit">Day traders losing<b>97%</b></div>
+          <p class="who">Regulators must act too</p>
+          <span class="verdict no">Costs fees</span>
+        </article>
+      </div>
+      <p class="note in" style="--d:1">Our assessment, to be tested. Harm in the product is the hardest to fix.</p>
+    </div>
+  </section>
+
+  <!-- 4: the benefit -->
+  <section class="slide" aria-label="The benefit to people outside the sale">
+    <div class="wrap">
+      <div class="ben">
+        <div>
+          <p class="kicker t in" style="--d:0">The benefit &middot; strategy 1</p>
+          <h2 class="in" style="--d:.1">Sending $200 home costs <span class="c">$12.52</span>.</h2>
+          <p class="sub in" style="--d:.5">Serve families the market overcharges. <b>Earn on payments, not only on bets.</b></p>
+          <p class="src in" style="--d:.9">World Bank, global average, Q4 2024 &middot; UN target by 2030</p>
+        </div>
+        <div class="inR" style="--d:.4">
+          <div class="vbars">
+            <div class="vb now" style="--h:100;--i:0"><span class="val">6.26%</span><div class="col"></div></div>
+            <div class="vb goal" style="--h:47.9;--i:1"><span class="val">3%</span><div class="col"></div></div>
+          </div>
+          <div class="vlabels"><span>Average fee today</span><span>Our goal: $6</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5: the canvas -->
+  <section class="slide" aria-label="The redesigned canvas">
+    <div class="wrap">
+      <p class="kicker t in" style="--d:0">The redesigned canvas</p>
+      <h2 class="in" style="--d:.1">Five blocks change.</h2>
+      <div class="bmc">
+        <div class="blk kp in" style="--d:.3"><i>Key partners</i></div>
+        <div class="blk ka on in" style="--d:.3;--i:0"><i>Key activities</i><span>+ Screening, risk tests</span></div>
+        <div class="blk kr in" style="--d:.3"><i>Key resources</i></div>
+        <div class="blk vp on in" style="--d:.3;--i:1"><i>Value proposition</i><span>Safe access and cheap payments</span></div>
+        <div class="blk cr on in" style="--d:.3;--i:2"><i>Customer relations</i><span>+ Education first</span></div>
+        <div class="blk ch in" style="--d:.3"><i>Channels</i></div>
+        <div class="blk cs in" style="--d:.3"><i>Customer segments</i></div>
+        <div class="blk co on in" style="--d:.3;--i:3"><i>Cost structure</i><span>+ Compliance, + victim fund</span></div>
+        <div class="blk rv on in" style="--d:.3;--i:4"><i>Revenue streams</i><span>Payments and custody, not only bets</span></div>
+        <div class="blk so"><div><i>Fourth column</i><br><span>Costs that fall on others, now on the page</span></div><em>Society and environment</em></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6: value to create -->
+  <section class="slide" aria-label="Value to create">
+    <div class="wrap close">
+      <p class="kicker t in" style="--d:0">Value to create</p>
+      <div class="value">
+        <div class="vcol" style="--c:var(--amber);--i:0"><i>Economic</i><p>Fewer fines. Steadier fees.</p></div>
+        <div class="vcol" style="--c:var(--teal);--i:1"><i>Social</i><p>Fewer victims. Cheaper family payments.</p></div>
+        <div class="vcol" style="--c:var(--mint);--i:2"><i>Environmental</i><p>Every coin labelled by energy use.</p></div>
+      </div>
+      <h1>Same exchange. <span class="t">No bill</span> for strangers.</h1>
+      <p class="pay">Changes that pay twice</p>
+      <p class="fine in" style="--d:5">Class proposal. Where no change pays, someone else must act: the regulator, the customer, the industry.<br>Figures: FGV/EESP, Bloomberg Law, Chainalysis, Cambridge CCAF, World Bank.</p>
+    </div>
+  </section>
+
+  <nav class="controls" aria-label="Slide controls">
+    <div class="count" aria-live="polite"><b id="idx">1</b> / 7</div>
+    <div class="segs" id="segs"></div>
+    <p class="hint">&larr; &rarr; or click</p>
+    <div class="btns">
+      <button class="btn" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="btn" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </nav>
+</main>
+
+<script>
+(function () {
+  var N = 7;
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var glow = document.querySelector(".glow");
+  var idxEl = document.getElementById("idx");
+  var segWrap = document.getElementById("segs");
+  var countEl = document.getElementById("count");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var glows = [
+    ["rgba(255,106,87,.24)", "rgba(244,185,66,.12)"],
+    ["rgba(255,106,87,.22)", "rgba(244,185,66,.10)"],
+    ["rgba(77,217,200,.20)", "rgba(244,185,66,.12)"],
+    ["rgba(77,217,200,.20)", "rgba(255,106,87,.10)"],
+    ["rgba(77,217,200,.22)", "rgba(244,185,66,.12)"],
+    ["rgba(77,217,200,.22)", "rgba(255,106,87,.10)"],
+    ["rgba(77,217,200,.26)", "rgba(143,230,168,.12)"]
+  ];
+  var cur = -1, countRaf = 0, fills = [];
+
+  for (var i = 0; i < N; i++) {
+    (function (k) {
+      var b = document.createElement("button");
+      b.className = "sg";
+      b.setAttribute("aria-label", "Go to slide " + (k + 1));
+      b.innerHTML = "<b><i></i></b>";
+      b.addEventListener("click", function (e) { e.stopPropagation(); go(k); });
+      segWrap.appendChild(b);
+      fills.push(b.querySelector("i"));
+    })(i);
+  }
+
+  function runCount() {
+    cancelAnimationFrame(countRaf);
+    if (reduce) { countEl.textContent = "97"; return; }
+    var start = performance.now(), delay = 500, dur = 2200;
+    countEl.textContent = "0";
+    (function step(now) {
+      var p = Math.max(0, Math.min(1, (now - start - delay) / dur));
+      var e = 1 - Math.pow(1 - p, 3);
+      countEl.textContent = Math.round(97 * e);
+      if (p < 1) countRaf = requestAnimationFrame(step);
+    })(start);
+  }
+
+  function show(i) {
+    slides.forEach(function (s, k) {
+      if (k === i) { s.classList.remove("active"); void s.offsetWidth; s.classList.add("active"); s.scrollTop = 0; }
+      else s.classList.remove("active");
+    });
+    var g = glows[i];
+    glow.style.setProperty("--g1", g[0]);
+    glow.style.setProperty("--g2", g[1]);
+    idxEl.textContent = i + 1;
+    for (var k = 0; k < N; k++) fills[k].style.transform = "scaleX(" + (k <= i ? 1 : 0) + ")";
+    document.getElementById("prev").disabled = i === 0;
+    document.getElementById("next").disabled = i === N - 1;
+    cur = i;
+    if (i === 0) runCount();
+  }
+
+  function readHash() {
+    var m = /^#slide-(\d+)$/.exec(window.location.hash || "");
+    if (!m) return null;
+    var n = parseInt(m[1], 10) - 1;
+    return n >= 0 && n < N ? n : null;
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i === cur) return;
+    show(i);
+    try { window.location.hash = "slide-" + (i + 1); } catch (e) {}
+  }
+
+  document.getElementById("prev").addEventListener("click", function (e) { e.stopPropagation(); go(cur - 1); });
+  document.getElementById("next").addEventListener("click", function (e) { e.stopPropagation(); go(cur + 1); });
+  window.addEventListener("hashchange", function () { var h = readHash(); if (h !== null && h !== cur) show(h); });
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "ArrowRight" || k === "ArrowDown" || k === "PageDown" || k === " " || k === "Enter") { e.preventDefault(); go(cur + 1); }
+    else if (k === "ArrowLeft" || k === "ArrowUp" || k === "PageUp") { e.preventDefault(); go(cur - 1); }
+    else if (k === "Home") { e.preventDefault(); go(0); }
+    else if (k === "End") { e.preventDefault(); go(N - 1); }
+  });
+
+  /* click: left quarter goes back, the rest goes forward */
+  document.addEventListener("click", function (e) {
+    if (e.target.closest(".controls") || e.target.closest("a")) return;
+    if (window.getSelection && String(window.getSelection())) return;
+    if (e.clientX < window.innerWidth * 0.25) go(cur - 1); else go(cur + 1);
+  });
+
+  /* swipe on touch screens */
+  var tx = null, ty = null;
+  document.addEventListener("touchstart", function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(dx < 0 ? cur + 1 : cur - 1); }
+  }, { passive: true });
+
+  var start = readHash();
+  show(start === null ? 0 : start);
+
+  /* background: particles that drift up, coral for the problem and teal for the fix */
+  var cv = document.getElementById("bg"), cx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1, mix = 0;
+  function size() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", size); size();
+  var pts = [];
+  for (var p = 0; p < 70; p++) pts.push({ x: Math.random(), y: Math.random(), v: 0.015 + Math.random() * 0.05, r: 1 + Math.random() * 2.2 });
+  function draw() {
+    var target = cur <= 1 ? 0 : 1;
+    mix += (target - mix) * 0.03;
+    var r = Math.round(255 + (77 - 255) * mix), g = Math.round(106 + (217 - 106) * mix), b = Math.round(87 + (200 - 87) * mix);
+    cx.clearRect(0, 0, W, H);
+    cx.strokeStyle = "rgba(" + r + "," + g + "," + b + ",.06)";
+    cx.lineWidth = 1;
+    var step = 64;
+    cx.beginPath();
+    for (var x = 0; x < W; x += step) { cx.moveTo(x + .5, 0); cx.lineTo(x + .5, H); }
+    for (var y = 0; y < H; y += step) { cx.moveTo(0, y + .5); cx.lineTo(W, y + .5); }
+    cx.stroke();
+    cx.fillStyle = "rgba(" + r + "," + g + "," + b + ",.5)";
+    for (var j = 0; j < pts.length; j++) {
+      var q = pts[j];
+      q.y -= q.v * 0.016; if (q.y < -0.02) { q.y = 1.02; q.x = Math.random(); }
+      cx.beginPath(); cx.arc(q.x * W, q.y * H, q.r, 0, 6.2832); cx.fill();
+    }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+</body></html>
